@@ -4,7 +4,8 @@ const SUPPLIER = {
   legalName: "VEDORA CRUNCHY FOOD LLP",
   tagline: "Healthy crunch everyday.",
   lines: ["227, Gruham Plaza, Near Kosad BRTS", "New Kosad Road, Surat, Gujarat 394107", "India"],
-  email: "vedoracrunchyfood@gmail.com",
+  email: "info@vedoracrunchyfood.com",
+  emails: ["info@vedoracrunchyfood.com", "vedoracrunchyfood@gmail.com"],
   phone: "+91 84900 01535",
   state: "Gujarat",
   stateCode: "24",
@@ -229,7 +230,7 @@ export function invoiceHtml(order: InvoiceSource, gstin = "") {
       <div>
         <h1>${SUPPLIER.legalName}</h1>
         <p class="tag">${SUPPLIER.tagline}</p>
-        <p class="seller">${SUPPLIER.lines.join("<br>")}<br>${SUPPLIER.email}<br>${SUPPLIER.phone}</p>
+        <p class="seller">${SUPPLIER.lines.join("<br>")}<br>${SUPPLIER.emails.join("<br>")}<br>${SUPPLIER.phone}</p>
       </div>
       <div class="meta">
         <span class="badge">TAX INVOICE</span>
@@ -306,7 +307,7 @@ export function invoicePdf(order: InvoiceSource, gstin = "") {
     drawText("F2", 9, 400, 778, "TAX INVOICE", "0.973 0.957 0.914"),
     drawText("F1", 9, 48, 720, SUPPLIER.lines[0]),
     drawText("F1", 9, 48, 708, SUPPLIER.lines[1]),
-    drawText("F1", 9, 48, 696, `${SUPPLIER.email}    ${SUPPLIER.phone}`),
+    drawText("F1", 9, 48, 696, `${SUPPLIER.emails.join("  ·  ")}    ${SUPPLIER.phone}`),
     drawText("F2", 10, 48, 676, `GSTIN  ${facts.gstinLabel}`),
     drawText("F1", 9, 48, 662, `State ${SUPPLIER.state}  ·  Code ${SUPPLIER.stateCode}`),
     drawText("F2", 11, 380, 720, order.orderNumber),

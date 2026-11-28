@@ -21,9 +21,13 @@ export default function PrivacyPage() {
         </p>
         <p>
           If a delivery mailbox is connected later, the same details may also be forwarded to that mailbox. You can also write to{" "}
-          <a href={`mailto:${company.email}`} className="text-forest underline decoration-gold underline-offset-4">
-            {company.email}
-          </a>{" "}
+          {company.emails.map((email, index) => (
+            <span key={email}>
+              {index > 0 ? " or " : null}
+              <a href={`mailto:${email}`} className="text-forest underline decoration-gold underline-offset-4">{email}</a>
+            </span>
+          ))}
+          {" "}
           or call {company.phone}.
         </p>
         <p>

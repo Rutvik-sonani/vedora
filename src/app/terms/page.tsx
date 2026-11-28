@@ -27,9 +27,13 @@ export default function TermsPage() {
         </p>
         <p>
           Governing law and liability terms are to be confirmed by the company. Questions can be sent to{" "}
-          <a href={`mailto:${company.email}`} className="text-forest underline decoration-gold underline-offset-4">
-            {company.email}
-          </a>{" "}
+          {company.emails.map((email, index) => (
+            <span key={email}>
+              {index > 0 ? " or " : null}
+              <a href={`mailto:${email}`} className="text-forest underline decoration-gold underline-offset-4">{email}</a>
+            </span>
+          ))}
+          {" "}
           or through the{" "}
           <Link href="/contact" className="text-forest underline decoration-gold underline-offset-4">
             contact form

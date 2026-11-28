@@ -1,9 +1,26 @@
+"use client";
+
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { company, footerExplore, naturalsLinks, nutritionLinks } from "@/data/site";
+import { company, footerExplore } from "@/data/site";
+import { api } from "@/lib/browser-api";
+import type { StoreList } from "@/lib/store-api";
 import { LogoLink } from "./Logo";
 import { NewsletterForm } from "./NewsletterForm";
 
 export function Footer() {
+  const [links, setLinks] = useState<{ naturals: { href: string; label: string }[]; nutrition: { href: string; label: string }[] }>({ naturals: [], nutrition: [] });
+
+  useEffect(() => {
+    api<StoreList>("/api/v1/products?limit=100&sort=name")
+      .then((data) => {
+        const column = (slug: string) => data.items
+          .filter((item) => item.division?.slug === slug)
+          .map((item) => ({ href: `/products/${item.slug}`, label: item.name }));
+        setLinks({ naturals: column("naturals"), nutrition: column("nutrition") });
+      })
+      .catch(() => setLinks({ naturals: [], nutrition: [] }));
+  }, []);
   return (
     <footer className="bg-forest text-cream">
       <div className="mx-auto grid w-full max-w-7xl gap-12 px-5 py-16 sm:px-8 md:grid-cols-2 lg:grid-cols-4 lg:px-10">
@@ -23,9 +40,11 @@ export function Footer() {
             <a href={`tel:${company.phoneHref}`} className="block text-cream/80 hover:text-cream">
               {company.phone}
             </a>
-            <a href={`mailto:${company.email}`} className="block break-all text-cream/80 hover:text-cream">
-              {company.email}
-            </a>
+            {company.emails.map((email) => (
+              <a key={email} href={`mailto:${email}`} className="block break-all text-cream/80 hover:text-cream">
+                {email}
+              </a>
+            ))}
             <a href={company.instagram} target="_blank" rel="noreferrer" className="block text-cream/80 hover:text-cream">
               Instagram {company.instagramHandle}
             </a>
@@ -34,8 +53,8 @@ export function Footer() {
           <NewsletterForm />
         </div>
         <FooterColumn title="Quick Links" links={footerExplore} />
-        <FooterColumn title="VEDORA NATURALS" links={naturalsLinks} />
-        <FooterColumn title="VEDORA NUTRITION" links={nutritionLinks} />
+        <FooterColumn title="VEDORA NATURALS" links={links.naturals} />
+        <FooterColumn title="VEDORA NUTRITION" links={links.nutrition} />
       </div>
       <div className="border-t border-gold/30">
         <div className="mx-auto flex w-full max-w-7xl flex-col gap-3 px-5 py-6 text-sm text-cream/75 sm:flex-row sm:items-center sm:justify-between sm:px-8 lg:px-10">

@@ -1,6 +1,6 @@
 import "dotenv/config";
 import { products } from "../../src/data/products";
-import { connectDatabase } from "./db";
+import { connectDatabase, databaseStatus } from "./db";
 import { Division, Product } from "./models/catalog";
 import { Cart, Wishlist } from "./models/commerce";
 import { Offer, Review } from "./models/engagement";
@@ -8,6 +8,7 @@ import { Offer, Review } from "./models/engagement";
 async function main() {
   if (!process.env.MONGODB_URI) throw new Error("MONGODB_URI is required.");
   await connectDatabase(process.env.MONGODB_URI);
+  if (databaseStatus() !== "connected") throw new Error("Could not connect to the database.");
   const removed = await Product.deleteMany({});
   await Cart.updateMany({}, { $set: { items: [] } });
   await Wishlist.updateMany({}, { $set: { items: [] } });
@@ -33,8 +34,8 @@ async function main() {
       salePrice: null,
       stockQuantity: 0,
       reservedQuantity: 0,
-      availability: "quote",
-      sellMode: "bulk",
+      availability: "out_of_stock",
+      sellMode: "both",
       status: "published",
     });
     created.push(product.name);

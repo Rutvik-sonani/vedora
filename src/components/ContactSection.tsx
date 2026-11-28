@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 import { Mail, MapPin, Phone } from "lucide-react";
-import { company, isEmail, isPhone } from "@/data/site";
+import { company, isPhone } from "@/data/site";
 import type { DivisionChoice } from "@/lib/inquiry";
 import { cn } from "@/lib/cn";
 import { InquiryForm } from "./InquiryForm";
@@ -34,7 +34,15 @@ export function ContactSection({
           </p>
           <ul className="mt-8 space-y-5 text-sm">
             <ContactRow icon={MapPin} label="Company Address" value={company.addressLines.join("\n")} />
-            <ContactRow icon={Mail} label="Business Email" value={company.email} href={isEmail(company.email) ? `mailto:${company.email}` : undefined} />
+            <li className="flex gap-3">
+              <Mail className="mt-0.5 h-4 w-4 shrink-0 text-gold" strokeWidth={1.25} />
+              <span>
+                <span className="block text-[0.65rem] uppercase tracking-[0.16em] text-forest/50">Business Email</span>
+                {company.emails.map((email) => (
+                  <a key={email} href={`mailto:${email}`} className="mt-1 block text-ink hover:text-forest">{email}</a>
+                ))}
+              </span>
+            </li>
             <ContactRow icon={Phone} label="Contact Number" value={company.phone} href={isPhone(company.phone) ? `tel:${company.phoneHref}` : undefined} />
             <ContactRow icon={InstagramMark} label="Instagram" value={company.instagramHandle} href={company.instagram} external />
           </ul>

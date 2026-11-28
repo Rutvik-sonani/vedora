@@ -3,8 +3,7 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductOffer } from "@/components/PurchasePanel";
-import { divisionLabel, getProduct, getRelated } from "@/data/products";
-import { storeGet, type StoreProduct } from "@/lib/store-api";
+import { storeCardProduct, storeGet, type StoreList, type StoreProduct } from "@/lib/store-api";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -16,66 +15,71 @@ async function loadStoreProduct(slug: string) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await loadStoreProduct(slug);
   if (!product) return { title: "Product" };
+  const title = product.seoTitle || product.name;
+  const description = product.seoDescription || product.shortDescription || product.description || "";
+  const image = product.media[0]?.url;
   return {
-    title: product.name,
-    description: product.summary,
+    title,
+    description,
     openGraph: {
-      title: product.name,
-      description: product.summary,
-      images: [{ url: product.image, alt: product.imageAlt }],
+      title,
+      description,
+      images: image ? [{ url: image, alt: product.media[0]?.alt || title }] : undefined,
     },
   };
 }
 
 export default async function ProductPage({ params }: Props) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await loadStoreProduct(slug);
   if (!product) notFound();
-  const store = await loadStoreProduct(slug);
-  const storePhotos = (store?.media ?? []).filter((item) => item.url.startsWith("/product-images/"));
-  const photos = storePhotos.length
-    ? storePhotos.map((item) => ({ url: item.url, alt: item.alt || product.name }))
-    : [{ url: product.image, alt: product.imageAlt }];
-  const specifications = (store?.specifications ?? product.specifications).filter(
-    (row) => row.label && row.value && row.value !== "To be confirmed",
-  );
-  const applications = (store?.applications ?? product.applications).filter(Boolean);
-  const description = store?.description || product.description;
-  const summary = store?.shortDescription || product.summary;
-  const related = getRelated(slug, 3);
+  const divisionSlug = product.division?.slug ?? "";
+  const relatedList = divisionSlug
+    ? await storeGet<StoreList>(`/api/v1/products?division=${encodeURIComponent(divisionSlug)}&limit=8&sort=name`)
+    : null;
+  const related = (relatedList?.items ?? []).filter((item) => item.slug !== product.slug && item.media[0]?.url).slice(0, 3);
+  const photos = product.media.filter((item) => item.url).map((item) => ({ url: item.url, alt: item.alt || product.name }));
+  const weight = product.weight == null ? "" : `${product.weight} ${product.weightUnit === "kg" ? "kg" : "g"}`;
+  const specifications = product.specifications.filter((row) => row.label && row.value);
+  const applications = product.applications.filter(Boolean);
+  const card = storeCardProduct(product);
 
   return (
     <article className="bg-cream pb-20 pt-32">
       <div className="mx-auto grid w-full max-w-7xl gap-10 px-5 sm:px-8 lg:grid-cols-12 lg:px-10">
         <div className="lg:col-span-6">
-          <ProductGallery images={photos} name={product.name} />
+          {photos.length ? <ProductGallery images={photos} name={product.name} /> : (
+            <div className="flex aspect-[3/2] items-end bg-beige p-6">
+              <p className="font-display text-3xl text-forest">{product.name}</p>
+            </div>
+          )}
         </div>
         <div className="lg:col-span-6">
-          <p className="text-[0.72rem] uppercase tracking-[0.22em] text-gold">{store?.division?.name || divisionLabel(product.division)}</p>
+          {product.division?.name ? <p className="text-[0.72rem] uppercase tracking-[0.22em] text-gold">{product.division.name}</p> : null}
           <h1 className="mt-3 font-display text-3xl font-medium text-forest sm:text-4xl">{product.name}</h1>
           <ProductOffer
             slug={product.slug}
             commerce
-            price={store?.currentPrice ?? null}
-            compareAt={store && store.variants.length === 0 && store.price != null && store.salePrice != null && store.salePrice < store.price ? store.price : null}
-            weight={store?.weight == null ? "" : `${store.weight} ${store.weightUnit === "kg" ? "kg" : "g"}`}
-            available={product.available}
-            variants={(store?.variants ?? []).map((item) => ({ ...item, available: product.available }))}
+            price={product.currentPrice}
+            compareAt={product.variants.length === 0 && product.price != null && product.salePrice != null && product.salePrice < product.price ? product.price : null}
+            weight={weight}
+            available={card.available}
+            variants={product.variants}
           />
-          {summary ? <p className="mt-4 text-lg text-ink/80">{summary}</p> : null}
-          {description ? <p className="mt-4 leading-relaxed text-ink/75">{description}</p> : null}
-          {store?.ingredients ? (
+          {product.shortDescription ? <p className="mt-4 text-lg text-ink/80">{product.shortDescription}</p> : null}
+          {product.description ? <p className="mt-4 leading-relaxed text-ink/75">{product.description}</p> : null}
+          {product.ingredients ? (
             <div className="mt-8">
               <h2 className="font-display text-2xl text-forest">Ingredients</h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink/75">{store.ingredients}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink/75">{product.ingredients}</p>
             </div>
           ) : null}
-          {store?.storageInstructions ? (
+          {product.storageInstructions ? (
             <div className="mt-8">
               <h2 className="font-display text-2xl text-forest">Storage</h2>
-              <p className="mt-3 text-sm leading-relaxed text-ink/75">{store.storageInstructions}</p>
+              <p className="mt-3 text-sm leading-relaxed text-ink/75">{product.storageInstructions}</p>
             </div>
           ) : null}
           {specifications.length ? (
@@ -108,19 +112,7 @@ export default async function ProductPage({ params }: Props) {
           <h2 className="font-display text-2xl text-forest">More from this division</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {related.map((item) => (
-              <ProductCard
-                key={item.slug}
-                product={{
-                  slug: item.slug,
-                  name: item.name,
-                  summary: item.summary,
-                  image: item.image,
-                  imageAlt: item.imageAlt,
-                  division: item.division,
-                  priceLabel: "Price on request",
-                  available: item.available,
-                }}
-              />
+              <ProductCard key={item.slug} product={storeCardProduct(item)} />
             ))}
           </div>
         </section>

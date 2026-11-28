@@ -198,7 +198,7 @@ export async function confirmEmailVerification(customerId: string, code: string)
 
 export async function listPublicProducts(query: Record<string, string | undefined>) {
   const page = Math.max(1, Number(query.page) || 1);
-  const limit = Math.min(24, Math.max(1, Number(query.limit) || 12));
+  const limit = Math.min(100, Math.max(1, Number(query.limit) || 12));
   const filter: Record<string, unknown> = { status: "published" };
   if (query.division) {
     const division = await Division.findOne({ slug: query.division, active: true });

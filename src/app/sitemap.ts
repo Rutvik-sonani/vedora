@@ -1,17 +1,18 @@
 import type { MetadataRoute } from "next";
-import { products } from "@/data/products";
+import { storeGet, type StoreList } from "@/lib/store-api";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";
   const routes = ["/", "/about", "/products", "/naturals", "/nutrition", "/contact", "/privacy", "/terms"];
-  const lastModified = new Date("2026-11-17");
+  const lastModified = new Date();
+  const products = await storeGet<StoreList>("/api/v1/products?limit=100&sort=name");
 
   return [
     ...routes.map((route) => ({
       url: new URL(route, base).toString(),
       lastModified,
     })),
-    ...products.map((product) => ({
+    ...(products?.items ?? []).map((product) => ({
       url: new URL(`/products/${product.slug}`, base).toString(),
       lastModified,
     })),

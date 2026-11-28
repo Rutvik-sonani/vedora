@@ -42,6 +42,22 @@ export type StoreProduct = {
 
 export type StoreList = { items: StoreProduct[]; page: number; pages: number; total: number };
 
+export function storeCardProduct(product: StoreProduct) {
+  const discounted = product.variants.length === 0 && product.price != null && product.salePrice != null && product.salePrice < product.price;
+  return {
+    slug: product.slug,
+    name: product.name,
+    summary: product.shortDescription || product.description,
+    image: product.media[0]?.url || "",
+    imageAlt: product.media[0]?.alt || product.name,
+    division: product.division?.name || product.division?.slug || "",
+    priceLabel: product.currentPrice == null ? "Price on request" : discounted ? `₹${product.salePrice}` : `₹${product.currentPrice}`,
+    comparePrice: discounted ? `₹${product.price}` : undefined,
+    variantId: product.variants[0]?.id,
+    available: product.variants[0]?.available ?? product.available ?? 0,
+  };
+}
+
 export type StoreBanner = { _id: string; title: string; imageUrl?: string; href?: string; active?: boolean };
 
 export type StoreDivision = { _id: string; slug: string; name: string; tagline?: string; description?: string; active?: boolean };

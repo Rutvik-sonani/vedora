@@ -4,7 +4,8 @@ import { Gallery } from "@/components/Gallery";
 import { InquiryCta } from "@/components/InquiryCta";
 import { ProductCard } from "@/components/ProductCard";
 import { ApplicationsSection } from "@/components/ApplicationsSection";
-import { galleries, getProductsByDivision } from "@/data/products";
+import { galleries } from "@/data/products";
+import { storeCardProduct, storeGet, type StoreList } from "@/lib/store-api";
 
 export const metadata: Metadata = {
   title: "VEDORA NUTRITION",
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
     "Alfalfa, amla, vitamin B12, harde, moringa, and trifala powders from VEDORA NUTRITION.",
 };
 
-export default function NutritionPage() {
-  const items = getProductsByDivision("nutrition");
+export default async function NutritionPage() {
+  const list = await storeGet<StoreList>("/api/v1/products?division=nutrition&limit=100&sort=name");
+  const items = (list?.items ?? []).map(storeCardProduct);
   return (
     <>
       <DivisionHero

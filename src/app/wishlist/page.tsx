@@ -2,9 +2,8 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { getProduct } from "@/data/products";
 import { api } from "@/lib/browser-api";
-import type { StoreProduct } from "@/lib/store-api";
+import { storeCardProduct, type StoreProduct } from "@/lib/store-api";
 import { AccountNav } from "@/components/AccountViews";
 import { ProductCard } from "@/components/ProductCard";
 
@@ -26,25 +25,9 @@ export default function WishlistPage() {
         {message ? <p className="mt-4 text-ink/70">{message.includes("Authentication") ? <Link href="/login?next=/wishlist" className="underline decoration-gold">Sign in to see your wishlist.</Link> : message}</p> : null}
         {!message && products.length === 0 ? <p className="mt-4 text-ink/70">Your wishlist is empty.</p> : null}
         <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => {
-            const local = getProduct(product.slug);
-            return (
-              <ProductCard
-                key={product.id}
-                product={{
-                  slug: product.slug,
-                  name: product.name,
-                  summary: product.shortDescription || product.description,
-                  division: product.division?.name || "",
-                  image: product.media[0]?.url || local?.image || "/images/dried-bowl.jpg",
-                  imageAlt: product.media[0]?.alt || local?.imageAlt || product.name,
-                  priceLabel: product.currentPrice == null ? "Price on request" : `₹${product.currentPrice}`,
-                  variantId: product.variants[0]?.id,
-                  available: local?.available ?? 0,
-                }}
-              />
-            );
-          })}
+          {products.map((product) => (
+            <ProductCard key={product.id} product={storeCardProduct(product)} />
+          ))}
         </div>
       </div>
     </section>

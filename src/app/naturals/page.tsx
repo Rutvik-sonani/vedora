@@ -4,7 +4,8 @@ import { Gallery } from "@/components/Gallery";
 import { InquiryCta } from "@/components/InquiryCta";
 import { ProductCard } from "@/components/ProductCard";
 import { ApplicationsSection } from "@/components/ApplicationsSection";
-import { galleries, getProductsByDivision } from "@/data/products";
+import { galleries } from "@/data/products";
+import { storeCardProduct, storeGet, type StoreList } from "@/lib/store-api";
 
 export const metadata: Metadata = {
   title: "VEDORA NATURALS",
@@ -12,8 +13,9 @@ export const metadata: Metadata = {
     "Beetroot, carrot, garlic, green chilli, onion, spinach, and tomato powders from VEDORA NATURALS.",
 };
 
-export default function NaturalsPage() {
-  const items = getProductsByDivision("naturals");
+export default async function NaturalsPage() {
+  const list = await storeGet<StoreList>("/api/v1/products?division=naturals&limit=100&sort=name");
+  const items = (list?.items ?? []).map(storeCardProduct);
   return (
     <>
       <DivisionHero

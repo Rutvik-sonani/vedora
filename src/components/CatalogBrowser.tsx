@@ -1,30 +1,41 @@
 "use client";
 
-import { FormEvent, useMemo, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { products, type Product } from "@/data/products";
+import { api } from "@/lib/browser-api";
+import { storeCardProduct, type StoreList } from "@/lib/store-api";
 import { cn } from "@/lib/cn";
 import { ProductCard } from "./ProductCard";
-
-function sortProducts(items: Product[], sort: string) {
-  if (sort !== "name") return items;
-  return [...items].sort((a, b) => a.name.localeCompare(b.name));
-}
 
 export function CatalogBrowser({ initialQuery, initialDivision }: { initialQuery?: string; initialDivision?: string }) {
   const router = useRouter();
   const [query, setQuery] = useState(initialQuery ?? "");
   const [division, setDivision] = useState(initialDivision ?? "");
   const [sort, setSort] = useState("name");
+  const [items, setItems] = useState<ReturnType<typeof storeCardProduct>[]>([]);
+  const [message, setMessage] = useState("Loading products…");
 
-  const items = useMemo(() => {
-    const needle = query.trim().toLowerCase();
-    const matched = products.filter((item) => {
-      const inDivision = !division || item.division === division;
-      const inSearch = !needle || `${item.name} ${item.summary} ${item.description}`.toLowerCase().includes(needle);
-      return inDivision && inSearch;
-    });
-    return sortProducts(matched, sort);
+  useEffect(() => {
+    const params = new URLSearchParams();
+    params.set("limit", "100");
+    if (query) params.set("q", query);
+    if (division) params.set("division", division);
+    if (sort) params.set("sort", sort);
+    let ignore = false;
+    api<StoreList>(`/api/v1/products?${params.toString()}`)
+      .then((data) => {
+        if (ignore) return;
+        setItems(data.items.map(storeCardProduct));
+        setMessage(data.items.length ? "" : "No published products match this search.");
+      })
+      .catch((error: Error) => {
+        if (ignore) return;
+        setItems([]);
+        setMessage(error.message);
+      });
+    return () => {
+      ignore = true;
+    };
   }, [query, division, sort]);
 
   function search(event: FormEvent) {
@@ -63,28 +74,18 @@ export function CatalogBrowser({ initialQuery, initialDivision }: { initialQuery
             ))}
             <select value={sort} onChange={(event) => setSort(event.target.value)} className="min-h-11 w-full border border-beige bg-white px-3 text-sm text-forest sm:w-auto">
               <option value="name">Name</option>
-              <option value="newest">Catalogue order</option>
+              <option value="newest">Newest</option>
+              <option value="price_asc">Price: low to high</option>
+              <option value="price_desc">Price: high to low</option>
             </select>
           </div>
         </div>
       </header>
       <section className="bg-white px-5 py-14 sm:px-8 lg:px-10">
-        {items.length === 0 ? <p className="mx-auto mb-6 max-w-7xl text-sm text-ink/70">No products match this search.</p> : null}
+        {message ? <p className="mx-auto mb-6 max-w-7xl text-sm text-ink/70">{message}</p> : null}
         <div className="mx-auto grid w-full max-w-7xl gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((product) => (
-            <ProductCard
-              key={product.slug}
-              product={{
-                slug: product.slug,
-                name: product.name,
-                summary: product.summary,
-                division: product.division,
-                image: product.image,
-                imageAlt: product.imageAlt,
-                priceLabel: "Price on request",
-                available: product.available,
-              }}
-            />
+            <ProductCard key={product.slug} product={product} />
           ))}
         </div>
       </section>
