@@ -1,0 +1,134 @@
+@import "tailwindcss";
+
+@theme {
+  --color-forest: #123b20;
+  --color-botanical: #174d28;
+  --color-leaf: #65a33c;
+  --color-gold: #c79520;
+  --color-cream: #f8f4e9;
+  --color-beige: #efe7d5;
+  --color-ink: #202820;
+  --font-display: var(--font-cormorant), "Iowan Old Style", "Palatino Linotype", Palatino, serif;
+  --font-sans: var(--font-outfit), "Avenir Next", "Segoe UI", sans-serif;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: #f8f4e9;
+  color: #202820;
+  font-family: var(--font-sans);
+  text-rendering: optimizeLegibility;
+}
+
+img,
+video,
+svg,
+iframe,
+canvas {
+  max-width: 100%;
+}
+
+input,
+select,
+textarea {
+  max-width: 100%;
+}
+
+#main h1,
+#main h2,
+footer,
+address {
+  overflow-wrap: anywhere;
+}
+
+::selection {
+  background: #c79520;
+  color: #123b20;
+}
+
+:focus-visible {
+  outline: 2px solid #c79520;
+  outline-offset: 3px;
+}
+
+#main :is(section, article)[id],
+#main [id] {
+  scroll-margin-top: 6.5rem;
+}
+
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: -4rem;
+  z-index: 80;
+  background: #123b20;
+  color: #f8f4e9;
+  padding: 0.75rem 1rem;
+}
+
+.skip-link:focus {
+  top: 1rem;
+}
+
+.gold-rule {
+  height: 1px;
+  width: 4.5rem;
+  background: #c79520;
+}
+
+label:has(> :is(input, textarea, select):required):not(:has(> input[type="checkbox"], > input[type="radio"])) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  column-gap: 0.2rem;
+}
+
+label:has(> :is(input, textarea, select):required):not(:has(> input[type="checkbox"], > input[type="radio"])) > :is(input, textarea, select) {
+  order: 1;
+  flex: 1 0 100%;
+  width: 100%;
+}
+
+label:has(> :is(input, textarea, select):required):not(:has(> input[type="checkbox"], > input[type="radio"])) > :not(input, textarea, select) {
+  order: 2;
+  flex: 1 0 100%;
+}
+
+label:has(> :is(input, textarea, select):required):not(:has(> input[type="checkbox"], > input[type="radio"]))::after,
+label:has(> input[type="checkbox"]:required)::after,
+label:has(> input[type="radio"]:required)::after {
+  content: "*";
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.rise {
+  animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.rise-1 { animation-delay: 0.1s; }
+.rise-2 { animation-delay: 0.2s; }
+.rise-3 { animation-delay: 0.32s; }
+
+.float-slow { animation: float-y 9s ease-in-out infinite; }
+.float-slower { animation: float-y 12s ease-in-out infinite; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes float-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .rise,
+  .float-slow,
+  .float-slower { animation: none; }
+}
