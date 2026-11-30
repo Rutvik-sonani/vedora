@@ -152,7 +152,7 @@ async function applySampleStoreData() {
       product.sellMode = "both";
     }
     const gallery = SAMPLE_GALLERIES[product.slug];
-    const hasProductPhoto = (product.media ?? []).some((item) => String(item.url).startsWith("/product-images/"));
+    const hasProductPhoto = (product.media ?? []).some((item: { url?: string }) => String(item.url).startsWith("/product-images/"));
     if (gallery && !hasProductPhoto && (product.media?.length ?? 0) < 2) {
       product.media = gallery.map((url) => ({ url, alt: product.name, kind: "image" as const }));
     }
