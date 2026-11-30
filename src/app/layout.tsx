@@ -29,8 +29,8 @@ export const metadata: Metadata = {
   },
   description,
   icons: {
-    icon: "/brand/logo.jpg",
-    apple: "/brand/logo.jpg",
+    icon: "/brand/logo.png",
+    apple: "/brand/logo.png",
   },
   openGraph: {
     title: "VEDORA CRUNCHY FOOD LLP | Dehydrated Foods & Nutrition Powders",

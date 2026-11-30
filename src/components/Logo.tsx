@@ -9,10 +9,10 @@ const sizes = {
 export function Logo({ size = "header" }: { size?: keyof typeof sizes }) {
   return (
     <Image
-      src="/brand/logo.jpg"
+      src="/brand/logo.png"
       alt="VEDORA Crunchy Food"
-      width={1536}
-      height={1536}
+      width={500}
+      height={500}
       priority={size === "header"}
       className={`${sizes[size]} object-contain`}
     />
