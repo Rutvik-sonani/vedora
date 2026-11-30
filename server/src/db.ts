@@ -18,7 +18,7 @@ export async function connectDatabase(uri: string | undefined) {
 
   mongoose.set("strictQuery", true);
   try {
-    await mongoose.connect(uri);
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 });
     status = "connected";
   } catch (error) {
     status = "error";

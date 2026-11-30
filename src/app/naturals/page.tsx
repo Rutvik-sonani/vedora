@@ -5,13 +5,16 @@ import { InquiryCta } from "@/components/InquiryCta";
 import { ProductCard } from "@/components/ProductCard";
 import { ApplicationsSection } from "@/components/ApplicationsSection";
 import { galleries } from "@/data/products";
-import { storeCardProduct, storeGet, type StoreList } from "@/lib/store-api";
+import { storeCardProduct, type StoreList } from "@/lib/store-api";
+import { storeGet } from "@/lib/store-server";
 
 export const metadata: Metadata = {
   title: "VEDORA NATURALS",
   description:
     "Beetroot, carrot, garlic, green chilli, onion, spinach, and tomato powders from VEDORA NATURALS.",
 };
+
+export const dynamic = "force-dynamic";
 
 export default async function NaturalsPage() {
   const list = await storeGet<StoreList>("/api/v1/products?division=naturals&limit=100&sort=name");

@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { company } from "@/data/site";
-import { storeGet, type StoreBanner } from "@/lib/store-api";
+import { storeGet } from "@/lib/store-server";
+import type { StoreBanner } from "@/lib/store-api";
 import type { Testimonial } from "@/data/testimonials";
 import { BrandIntroduction } from "@/components/BrandIntroduction";
 import { HeroSection } from "@/components/HeroSection";
@@ -29,6 +30,8 @@ const jsonLd = {
   description:
     "VEDORA CRUNCHY FOOD LLP develops, processes, and supplies dehydrated fruits, vegetables, nutritional powders, herbal powders, and natural food ingredients.",
 };
+
+export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const [banners, featuredReviews, divisions] = await Promise.all([

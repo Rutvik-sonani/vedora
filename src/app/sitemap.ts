@@ -1,5 +1,6 @@
 import type { MetadataRoute } from "next";
-import { storeGet, type StoreList } from "@/lib/store-api";
+import type { StoreList } from "@/lib/store-api";
+import { storeGet } from "@/lib/store-server";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = process.env.NEXT_PUBLIC_SITE_URL ?? "http://localhost:3000";

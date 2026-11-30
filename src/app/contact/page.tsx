@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import { ContactSection } from "@/components/ContactSection";
 import { FaqList } from "@/components/FaqList";
-import { storeGet, type StoreProduct } from "@/lib/store-api";
+import type { StoreProduct } from "@/lib/store-api";
+import { storeGet } from "@/lib/store-server";
 export const metadata: Metadata = {
   title: "Contact Us",
   description:

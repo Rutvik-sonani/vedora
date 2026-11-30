@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductGallery } from "@/components/ProductGallery";
 import { ProductOffer } from "@/components/PurchasePanel";
-import { storeCardProduct, storeGet, type StoreList, type StoreProduct } from "@/lib/store-api";
+import { storeCardProduct, type StoreList, type StoreProduct } from "@/lib/store-api";
+import { storeGet } from "@/lib/store-server";
 
 type Props = { params: Promise<{ slug: string }> };
 
