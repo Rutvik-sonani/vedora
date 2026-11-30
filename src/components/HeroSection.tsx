@@ -7,7 +7,7 @@ export function HeroSection() {
     <section className="relative overflow-hidden bg-cream">
       <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_left,rgba(199,149,32,0.16),transparent_42%),radial-gradient(ellipse_at_bottom_right,rgba(101,163,60,0.14),transparent_40%)]" />
       <BotanicalDecor />
-      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-5 pb-12 pt-28 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:pb-16 lg:pt-32">
+      <div className="relative mx-auto grid w-full max-w-7xl items-center gap-8 px-5 pb-12 pt-32 sm:px-8 lg:grid-cols-12 lg:gap-8 lg:px-10 lg:pb-16 lg:pt-36">
         <div className="lg:col-span-6">
           <p className="rise text-[0.72rem] font-medium uppercase tracking-[0.28em] text-botanical">
             VEDORA CRUNCHY FOOD LLP

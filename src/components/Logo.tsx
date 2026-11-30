@@ -2,8 +2,8 @@ import Image from "next/image";
 import Link from "next/link";
 
 const sizes = {
-  header: "h-14 w-14 sm:h-16 sm:w-16",
-  footer: "h-24 w-24",
+  header: "h-20 w-20 sm:h-24 sm:w-24",
+  footer: "h-32 w-32",
 } as const;
 
 export function Logo({ size = "header" }: { size?: keyof typeof sizes }) {

@@ -69,7 +69,7 @@ export function Navbar() {
         solid ? "border-b border-gold/25 bg-cream/95 backdrop-blur-md" : "bg-transparent",
       )}
     >
-      <div className="mx-auto flex h-[4.5rem] w-full max-w-7xl items-center justify-between gap-2 px-4 sm:h-[5.25rem] sm:gap-4 sm:px-8 lg:px-10">
+      <div className="mx-auto flex h-24 w-full max-w-7xl items-center justify-between gap-2 px-4 sm:h-28 sm:gap-4 sm:px-8 lg:px-10">
         <LogoLink />
         <nav className="hidden items-center gap-4 xl:gap-6 lg:flex" aria-label="Primary">
           {navLinks.map((link) => {
@@ -119,7 +119,7 @@ export function Navbar() {
       </div>
     </header>
     {open ? (
-      <div id="mobile-menu" className="fixed inset-0 top-[4.5rem] z-40 overflow-y-auto bg-cream sm:top-[5.25rem] lg:hidden">
+      <div id="mobile-menu" className="fixed inset-0 top-24 z-40 overflow-y-auto bg-cream sm:top-28 lg:hidden">
         <nav className="flex flex-col px-6 py-6" aria-label="Mobile">
           {navLinks.map((link) => (
             <Link
